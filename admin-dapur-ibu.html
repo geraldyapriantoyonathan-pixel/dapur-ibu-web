@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Dapur Ibu</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F5EFDF;
+    --panel:#FFFFFF;
+    --ink:#22332F;
+    --orange:#C1652F;
+    --orange-deep:#A34F22;
+    --teal:#1E4640;
+    --teal-deep:#153530;
+    --khaki:#C9A66B;
+    --olive:#7C8B5D;
+    --line:#E3D9BF;
+    --red:#C0392B;
+    --shadow: 0 10px 30px rgba(30,70,64,0.10);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    background:var(--cream); color:var(--ink); min-height:100vh;
+  }
+  h1,h2,h3{ font-family:'Baloo 2', sans-serif; }
+
+  /* ==== LOGIN SCREEN ==== */
+  .login-screen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .login-card{
+    background:var(--panel); border-radius:20px; padding:44px 36px; max-width:380px; width:100%;
+    box-shadow:var(--shadow); text-align:center;
+  }
+  .login-card .emblem{
+    width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, var(--khaki), var(--orange));
+    display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 18px;
+  }
+  .login-card h1{ font-size:24px; margin-bottom:6px; }
+  .login-card p{ font-size:13.5px; opacity:.6; margin-bottom:26px; }
+  .login-card input{
+    width:100%; padding:13px 16px; border-radius:10px; border:1.5px solid var(--line);
+    font-family:inherit; font-size:15px; margin-bottom:14px;
+  }
+  .login-card input:focus{ outline:none; border-color:var(--teal); }
+  .login-btn{
+    width:100%; padding:13px; border-radius:10px; border:none; background:var(--teal); color:#fff;
+    font-weight:700; font-size:14.5px; cursor:pointer; transition:background .15s;
+  }
+  .login-btn:hover{ background:var(--teal-deep); }
+  .login-error{ color:var(--red); font-size:13px; margin-top:12px; display:none; }
+  .login-hint{ font-size:11.5px; opacity:.4; margin-top:18px; }
+
+  /* ==== DASHBOARD ==== */
+  .dash{ display:none; }
+  .dash.active{ display:block; }
+
+  header{
+    background:var(--teal); color:#fff; padding:18px 28px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  .header-left{ display:flex; align-items:center; gap:12px; }
+  .header-emblem{
+    width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.15);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  header h1{ font-size:18px; }
+  header .sub{ font-size:12px; opacity:.7; }
+  .refresh-btn, .logout-btn{
+    padding:9px 16px; border-radius:8px; font-size:13px; font-weight:700; border:none; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px; transition:all .15s;
+  }
+  .refresh-btn{ background:rgba(255,255,255,0.14); color:#fff; }
+  .refresh-btn:hover{ background:rgba(255,255,255,0.24); }
+  .logout-btn{ background:transparent; color:rgba(255,255,255,0.7); border:1px solid rgba(255,255,255,0.3); }
+  .logout-btn:hover{ color:#fff; border-color:#fff; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
+
+  .stats-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card{
+    background:var(--panel); border-radius:16px; padding:22px; box-shadow:var(--shadow);
+    border-left:4px solid var(--khaki);
+  }
+  .stat-card.today{ border-left-color:var(--orange); }
+  .stat-card.week{ border-left-color:var(--teal); }
+  .stat-card.month{ border-left-color:var(--olive); }
+  .stat-label{ font-size:12.5px; opacity:.6; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .stat-num{ font-family:'Cormorant Garamond', serif; font-weight:700; font-size:38px; margin:6px 0 4px; }
+  .stat-sub{ font-size:12.5px; opacity:.55; }
+
+  .panel{
+    background:var(--panel); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:24px;
+  }
+  .panel-head{
+    padding:18px 22px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  .panel-head h2{ font-size:17px; }
+  .filter-tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+  .filter-tab{
+    padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:700; border:1.5px solid var(--line);
+    background:transparent; color:var(--ink); opacity:.65; cursor:pointer; transition:all .15s;
+  }
+  .filter-tab.active{ background:var(--teal); color:#fff; border-color:var(--teal); opacity:1; }
+
+  .table-wrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; min-width:640px; }
+  thead th{
+    text-align:left; padding:12px 20px; background:var(--cream); font-size:11.5px;
+    text-transform:uppercase; letter-spacing:.04em; opacity:.6; font-weight:700;
+  }
+  tbody td{ padding:14px 20px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:rgba(201,166,107,0.08); }
+  .cell-total{ font-family:'Baloo 2'; font-weight:700; color:var(--orange-deep); white-space:nowrap; }
+  .badge{
+    display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700;
+  }
+  .badge-cash{ background:rgba(124,139,93,0.15); color:var(--olive); }
+  .badge-transfer{ background:rgba(30,70,64,0.12); color:var(--teal); }
+  .badge-qris{ background:rgba(193,101,47,0.14); color:var(--orange-deep); }
+
+  .empty-state{ text-align:center; padding:60px 20px; opacity:.5; }
+  .empty-state div{ font-size:44px; margin-bottom:10px; }
+  .loading-state{ text-align:center; padding:60px 20px; opacity:.5; font-size:14px; }
+
+  .setup-warning{
+    background:#FFF4E5; border:1px solid #F0C987; border-radius:12px; padding:16px 20px;
+    font-size:13.5px; margin-bottom:24px; color:#7A4E00; line-height:1.6;
+  }
+  .setup-warning b{ display:block; margin-bottom:4px; }
+  .setup-warning code{ background:rgba(0,0,0,0.06); padding:1px 6px; border-radius:4px; font-size:12px; }
+
+  @media (max-width:880px){
+    .stats-grid{ grid-template-columns:1fr 1fr; }
+    header{ padding:14px 18px; }
+    .wrap{ padding:20px 14px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="emblem">🔐</div>
+    <h1>Admin Dapur Ibu</h1>
+    <p>Masuk untuk melihat rekap pesanan</p>
+    <input type="password" id="passInput" placeholder="Masukkan password admin" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="login-btn" onclick="doLogin()">Masuk</button>
+    <p class="login-error" id="loginError">Password salah, coba lagi.</p>
+    <p class="login-hint">Password demo: dapuribu2026</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashboard">
+  <header>
+    <div class="header-left">
+      <div class="header-emblem">🍛</div>
+      <div>
+        <h1>Dashboard Admin</h1>
+        <div class="sub">Dapur Ibu — Rekap Pesanan</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="refresh-btn" onclick="loadOrders()">🔄 Refresh</button>
+      <button class="logout-btn" onclick="doLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="setup-warning" id="setupWarning" style="display:none;">
+      <b>⚠️ Belum terhubung ke Google Sheets</b>
+      Buka file HTML ini, cari <code>SCRIPT_URL</code> di bagian bawah kode, lalu ganti dengan URL Web App Apps Script Anda.
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card today">
+        <div class="stat-label">Hari Ini</div>
+        <div class="stat-num" id="statTodayCount">0</div>
+        <div class="stat-sub" id="statTodayRevenue">Rp0 omzet</div>
+      </div>
+      <div class="stat-card week">
+        <div class="stat-label">Minggu Ini</div>
+        <div class="stat-num" id="statWeekCount">0</div>
+        <div class="stat-sub" id="statWeekRevenue">Rp0 omzet</div>
+      </div>
+      <div class="stat-card month">
+        <div class="stat-label">Bulan Ini</div>
+        <div class="stat-num" id="statMonthCount">0</div>
+        <div class="stat-sub" id="statMonthRevenue">Rp0 omzet</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Semua</div>
+        <div class="stat-num" id="statAllCount">0</div>
+        <div class="stat-sub" id="statAllRevenue">Rp0 omzet</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Daftar Pesanan</h2>
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="today">Hari Ini</button>
+          <button class="filter-tab" data-filter="week">Minggu Ini</button>
+          <button class="filter-tab" data-filter="month">Bulan Ini</button>
+          <button class="filter-tab" data-filter="all">Semua</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="tableWrap">
+        <div class="loading-state">Memuat data pesanan...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==== KONFIGURASI ====
+  const ADMIN_PASSWORD = 'dapuribu2026'; // ganti password demo ini sesuai keinginan
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcwU7GCGqk4DjMLvZq7glGVJqi6idHKEKixwi8CJaj32RMGitAMw0EXLgBX3Qz0S_6Ag/exec'; // sama seperti di web utama
+
+  let allOrders = [];
+  let currentFilter = 'today';
+
+  // ==== LOGIN ====
+  function doLogin(){
+    const pass = document.getElementById('passInput').value;
+    if(pass === ADMIN_PASSWORD){
+      sessionStorage.setItem('dapuribu_admin', 'true');
+      showDashboard();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function doLogout(){
+    sessionStorage.removeItem('dapuribu_admin');
+    document.getElementById('dashboard').classList.remove('active');
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('passInput').value = '';
+  }
+
+  function showDashboard(){
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').classList.add('active');
+    loadOrders();
+  }
+
+  if(sessionStorage.getItem('dapuribu_admin') === 'true'){
+    showDashboard();
+  }
+
+  // ==== AMBIL DATA DARI GOOGLE SHEETS ====
+  async function loadOrders(){
+    if(!SCRIPT_URL || SCRIPT_URL.includes('GANTI_DENGAN')){
+      document.getElementById('setupWarning').style.display = 'block';
+      document.getElementById('tableWrap').innerHTML = '<div class="empty-state"><div>🔌</div>Belum terhubung ke Google Sheets.</div>';
+      return;
+    }
+    document.getElementById('tableWrap').innerHTML = '<div class="loading-state">Memuat data pesanan...</div>';
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      allOrders = data.map(o => ({ ...o, timestamp: new Date(o.timestamp) })).sort((a,b) => b.timestamp - a.timestamp);
+      renderStats();
+      renderTable();
+    } catch(err){
+      document.getElementById('tableWrap').innerHTML = '<div class="empty-state"><div>⚠️</div>Gagal memuat data. Coba refresh lagi.</div>';
+      console.error(err);
+    }
+  }
+
+  function isToday(d){
+    const now = new Date();
+    return d.toDateString() === now.toDateString();
+  }
+  function isThisWeek(d){
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(now.getDate() - now.getDay());
+    start.setHours(0,0,0,0);
+    return d >= start;
+  }
+  function isThisMonth(d){
+    const now = new Date();
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }
+
+  function formatRupiah(n){
+    return 'Rp' + Number(n).toLocaleString('id-ID');
+  }
+
+  function renderStats(){
+    const todayOrders = allOrders.filter(o => isToday(o.timestamp));
+    const weekOrders = allOrders.filter(o => isThisWeek(o.timestamp));
+    const monthOrders = allOrders.filter(o => isThisMonth(o.timestamp));
+
+    const sum = arr => arr.reduce((s,o) => s + Number(o.total || 0), 0);
+
+    document.getElementById('statTodayCount').textContent = todayOrders.length;
+    document.getElementById('statTodayRevenue').textContent = formatRupiah(sum(todayOrders)) + ' omzet';
+
+    document.getElementById('statWeekCount').textContent = weekOrders.length;
+    document.getElementById('statWeekRevenue').textContent = formatRupiah(sum(weekOrders)) + ' omzet';
+
+    document.getElementById('statMonthCount').textContent = monthOrders.length;
+    document.getElementById('statMonthRevenue').textContent = formatRupiah(sum(monthOrders)) + ' omzet';
+
+    document.getElementById('statAllCount').textContent = allOrders.length;
+    document.getElementById('statAllRevenue').textContent = formatRupiah(sum(allOrders)) + ' omzet';
+  }
+
+  function paymentBadge(payment){
+    if(payment === 'QRIS') return `<span class="badge badge-qris">QRIS</span>`;
+    if(payment === 'Transfer Bank') return `<span class="badge badge-transfer">Transfer</span>`;
+    return `<span class="badge badge-cash">Tunai</span>`;
+  }
+
+  function renderTable(){
+    let filtered = allOrders;
+    if(currentFilter === 'today') filtered = allOrders.filter(o => isToday(o.timestamp));
+    else if(currentFilter === 'week') filtered = allOrders.filter(o => isThisWeek(o.timestamp));
+    else if(currentFilter === 'month') filtered = allOrders.filter(o => isThisMonth(o.timestamp));
+
+    const wrap = document.getElementById('tableWrap');
+
+    if(filtered.length === 0){
+      wrap.innerHTML = '<div class="empty-state"><div>📭</div>Belum ada pesanan di periode ini.</div>';
+      return;
+    }
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Nama</th>
+            <th>Item Dipesan</th>
+            <th>Total</th>
+            <th>Metode</th>
+            <th>Pembayaran</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(o => `
+            <tr>
+              <td>${o.timestamp.toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
+              <td>${o.name || '-'}</td>
+              <td>${o.items || '-'}</td>
+              <td class="cell-total">${formatRupiah(o.total)}</td>
+              <td>${o.method || '-'}</td>
+              <td>${paymentBadge(o.payment)}</td>
+              <td>${o.note || '-'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById('filterTabs').addEventListener('click', e => {
+    if(!e.target.classList.contains('filter-tab')) return;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    currentFilter = e.target.dataset.filter;
+    renderTable();
+  });
+</script>
+
+</body>
+</html>
